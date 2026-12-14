@@ -1,0 +1,35 @@
+
+library(data.table)
+
+base <- path.expand("~/Documents/Mediation_MR")
+
+files <- c(
+  FG = "FG.glm.logistic.gz",
+  HbA1c = "HbA1c.glm.logistic.gz",
+  TGHDL = "GCST90295953.tsv"
+)
+
+for (trait in names(files)) {
+  cat("\n================================\n")
+  cat("Trait:", trait, "\n")
+
+  f <- file.path(base, files[[trait]])
+
+  if (!file.exists(f)) {
+    cat("File not found:", f, "\n")
+    next
+  }
+
+  cat("Size (MB):", 
+      round(file.info(f)$size / 1024^2, 2), "\n")
+
+  tryCatch({
+    d <- fread(f, nrows = 5)
+    cat("\nColumns:\n")
+    print(names(d))
+    cat("\nFirst five rows:\n")
+    print(d)
+  }, error = function(e) {
+    cat("ERROR:", conditionMessage(e), "\n")
+  })
+}
